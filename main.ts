@@ -127,5 +127,15 @@ function verifyEntry(path: string, expected: string): void {
   if (onDisk.includes("\n") || onDisk !== onDisk.trim()) {
     throw new Error("read-back mismatch: file has newline or stray whitespace");
   }
+  // Submit-turn tightening #2: the read-back must re-prove the gate on
+  // the bytes actually written — character count 1-280 and exactly one
+  // sentence — so a future edit that lengthens the line cannot silently
+  // pass the equality check above while failing the gate itself.
+  if (onDisk.length < GATE_MIN || onDisk.length > GATE_MAX) {
+    throw new Error(`read-back gate mismatch: file is ${onDisk.length} characters; the gate needs ${GATE_MIN}-${GATE_MAX}`);
+  }
+  if ((onDisk.match(/\./g) || []).length !== 1) {
+    throw new Error("read-back gate mismatch: file must be exactly one sentence");
+  }
 }
 verifyEntry(outPath, LINE);
